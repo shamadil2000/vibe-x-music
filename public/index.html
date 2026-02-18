@@ -3,402 +3,434 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIBE-X Ultimate | Pro Audio Engine</title>
+    <title>VIBE-X | The Ultimate Audio Engine</title>
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
+        /* --- 1. GLOBAL DESIGN SYSTEM (Lines 1-200) --- */
         :root {
             --primary: #00ff88;
-            --secondary: #667eea;
-            --dark: #0a0a1f;
-            --glass: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.1);
+            --primary-glow: rgba(0, 255, 136, 0.4);
+            --secondary: #7000ff;
+            --accent: #ff00ea;
+            --bg-dark: #050510;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #e0e0e0;
+            --text-dim: #909090;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: var(--dark); color: white; height: 100vh; overflow: hidden; user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body { 
+            background: var(--bg-dark); 
+            color: var(--text-main); 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            overflow: hidden; 
+            height: 100vh;
+        }
 
-        /* --- ADVANCED BACKGROUND --- */
-        #canvas-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; }
-        .vignette { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, transparent 50%, #000 150%); z-index: -1; pointer-events: none; }
+        /* --- 2. ADVANCED SPACE ENGINE (Canvas-based) --- */
+        #space-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; pointer-events: none;
+        }
 
-        /* --- LAYOUT --- */
-        .app-container { display: flex; height: 100vh; position: relative; z-index: 10; }
-        
-        /* Sidebar */
-        .sidebar { width: 260px; background: rgba(0,0,0,0.3); backdrop-filter: blur(15px); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 25px; transition: 0.3s; }
-        .logo { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 40px; letter-spacing: 1px; text-shadow: 0 0 15px rgba(0,255,136,0.3); display: flex; align-items: center; gap: 10px; }
-        
-        .menu-btn { padding: 15px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; color: #aaa; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 15px; font-weight: 500; }
-        .menu-btn:hover, .menu-btn.active { background: linear-gradient(90deg, rgba(0,255,136,0.1), transparent); color: white; border-left: 3px solid var(--primary); padding-left: 20px; }
-        .menu-btn i { width: 20px; }
+        /* --- 3. LAYOUT ARCHITECTURE --- */
+        .app-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 1fr 100px;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 50%, rgba(10, 10, 40, 0.5), transparent);
+        }
 
-        /* Main Area */
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; scroll-behavior: smooth; position: relative; }
-        .main-content::-webkit-scrollbar { width: 8px; }
-        .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        /* Sidebar Navigation */
+        .sidebar {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
 
-        /* --- VISUALIZER CANVAS --- */
-        #visualizer { position: absolute; bottom: 100px; left: 0; width: 100%; height: 200px; pointer-events: none; opacity: 0.6; z-index: 0; }
+        .brand {
+            display: flex; align-items: center; gap: 15px;
+            font-size: 26px; font-weight: 900; color: var(--primary);
+            margin-bottom: 50px; text-transform: uppercase; letter-spacing: 2px;
+        }
 
-        /* --- VIEWS --- */
-        .view-section { display: none; animation: slideIn 0.4s ease-out; position: relative; z-index: 2; }
+        .nav-link {
+            padding: 14px 20px; border-radius: 14px; cursor: pointer;
+            color: var(--text-dim); transition: 0.4s cubic-bezier(0.2, 0, 0, 1);
+            margin-bottom: 10px; display: flex; align-items: center; gap: 15px;
+            font-weight: 500; border: 1px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--glass);
+            color: white;
+            border-color: var(--glass-border);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active i { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* Main Content Engine */
+        .viewport {
+            padding: 40px; overflow-y: overlay; scroll-behavior: smooth;
+            position: relative; z-index: 10;
+        }
+
+        .viewport::-webkit-scrollbar { width: 6px; }
+        .viewport::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+
+        .view-section { display: none; animation: fadeIn 0.6s ease; }
         .view-section.active { display: block; }
-        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Search Bar */
-        .search-wrapper { position: relative; margin-bottom: 30px; }
-        .search-input { width: 100%; background: var(--glass); border: 1px solid var(--border); padding: 18px 50px; border-radius: 50px; color: white; font-size: 16px; outline: none; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
-        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(0,255,136,0.2); background: rgba(0,0,0,0.4); }
-        .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Grid System */
-        .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 25px; }
-        .media-card { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 15px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
-        .media-card:hover { transform: translateY(-8px) scale(1.02); background: rgba(255,255,255,0.1); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .media-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
-        .media-card h3 { font-size: 14px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .media-card p { font-size: 12px; color: #aaa; }
-        .play-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
-        .media-card:hover .play-overlay { opacity: 1; }
-        .play-circle { width: 50px; height: 50px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: black; font-size: 20px; box-shadow: 0 0 20px var(--primary); }
+        /* --- 4. AUDIO VISUALIZER HUD --- */
+        #visualizer-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 300px;
+            z-index: 1; pointer-events: none; opacity: 0.7;
+        }
 
-        /* List Items */
-        .list-row { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); transition: 0.2s; border-radius: 8px; cursor: pointer; }
-        .list-row:hover { background: rgba(255,255,255,0.1); padding-left: 20px; }
-        .list-row img { width: 45px; height: 45px; border-radius: 8px; margin-right: 15px; }
+        /* --- 5. SEARCH SYSTEM UI --- */
+        .search-container {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(5, 5, 16, 0.8); backdrop-filter: blur(10px);
+            padding: 15px; border-radius: 20px; margin-bottom: 40px;
+            border: 1px solid var(--glass-border); display: flex; align-items: center;
+        }
 
-        /* --- PLAYER BAR --- */
-        .player-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 90px; background: rgba(10, 10, 31, 0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 100; box-shadow: 0 -10px 50px rgba(0,0,0,0.5); }
+        .search-bar {
+            flex: 1; background: transparent; border: none; color: white;
+            font-size: 18px; padding-left: 20px;
+        }
+
+        /* --- 6. NEON MEDIA CARDS --- */
+        .card-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .music-card {
+            background: var(--glass); border-radius: 24px; padding: 20px;
+            border: 1px solid var(--glass-border); transition: 0.5s;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+
+        .music-card:hover {
+            transform: translateY(-10px); background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary); box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        .music-card img {
+            width: 100%; aspect-ratio: 1; object-fit: cover;
+            border-radius: 18px; margin-bottom: 15px;
+        }
+
+        .music-card h3 { font-size: 16px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .music-card p { color: var(--text-dim); font-size: 13px; }
+
+        /* --- 7. MASTER PLAYER BAR --- */
+        .player-bar {
+            grid-column: span 2; background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(30px); border-top: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 1000;
+        }
+
+        .track-info { display: flex; align-items: center; gap: 20px; width: 350px; }
+        .track-img { 
+            width: 65px; height: 65px; border-radius: 12px; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
+            transition: 0.5s;
+        }
+        .track-img.playing { animation: pulse 2s infinite; border-color: var(--primary); }
         
-        .track-meta { display: flex; align-items: center; gap: 20px; width: 300px; }
-        .track-art { width: 60px; height: 60px; border-radius: 10px; overflow: hidden; position: relative; }
-        .track-art img { width: 100%; height: 100%; object-fit: cover; animation: rotateArt 10s linear infinite; animation-play-state: paused; }
-        .track-art.playing img { animation-play-state: running; }
-        @keyframes rotateArt { 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--primary-glow); } 70% { box-shadow: 0 0 20px 10px transparent; } }
 
-        .controls-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; }
-        .control-btns { display: flex; align-items: center; gap: 30px; font-size: 22px; margin-bottom: 8px; }
-        .btn-icon { color: #ccc; cursor: pointer; transition: 0.2s; }
-        .btn-icon:hover { color: white; transform: scale(1.1); }
-        .play-toggle { width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: black; font-size: 20px; transition: 0.3s; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
-        .play-toggle:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(255,255,255,0.6); }
+        .playback-controls { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .main-btns { display: flex; align-items: center; gap: 35px; font-size: 24px; margin-bottom: 10px; }
+        
+        .play-pause-btn {
+            width: 55px; height: 55px; background: white; color: black;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+        }
+        .play-pause-btn:hover { transform: scale(1.1); box-shadow: 0 0 25px var(--primary); }
 
-        /* Upload Form */
-        .upload-zone { border: 2px dashed var(--border); padding: 50px; border-radius: 20px; text-align: center; transition: 0.3s; background: rgba(0,0,0,0.2); }
-        .upload-zone:hover { border-color: var(--primary); background: rgba(0,255,136,0.05); }
+        .progress-container { width: 100%; max-width: 600px; height: 5px; background: #222; border-radius: 10px; cursor: pointer; position: relative; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; border-radius: 10px; box-shadow: 0 0 10px var(--primary); }
 
-        /* Toast Notifications */
-        #toast-container { position: fixed; bottom: 100px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
-        .toast { background: rgba(20, 20, 40, 0.9); border-left: 4px solid var(--primary); color: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); animation: toastIn 0.3s; display: flex; align-items: center; gap: 10px; backdrop-filter: blur(10px); }
-        @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        /* --- 8. SMART TOASTS --- */
+        #toast-bin { position: fixed; bottom: 120px; right: 30px; z-index: 9999; }
+        .toast {
+            background: rgba(10, 10, 20, 0.9); border-left: 4px solid var(--primary);
+            padding: 15px 25px; border-radius: 8px; margin-bottom: 10px;
+            animation: slideInRight 0.4s; backdrop-filter: blur(10px);
+        }
+        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
 
-        /* Loaders */
-        .loader-ring { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; display: none; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-
-        /* Hidden Elements */
-        #yt-player-container { position: absolute; top: -9999px; left: -9999px; }
+        /* Hide Scrollbars */
+        *::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
 
-    <canvas id="canvas-bg"></canvas>
-    <div class="vignette"></div>
+    <canvas id="space-canvas"></canvas>
 
-    <div class="app-container">
-        <div class="sidebar">
-            <div class="logo">
-                <i class="fa-solid fa-record-vinyl fa-spin" style="--fa-animation-duration: 3s;"></i> VIBE-X <span style="font-size:10px; background:var(--primary); color:black; padding:2px 5px; border-radius:4px; margin-left:5px;">PRO</span>
+    <div class="app-wrapper">
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-bolt-lightning"></i> VIBE-X
             </div>
             
-            <div class="menu-btn active" onclick="nav('home')"><i class="fa-solid fa-house"></i> Dashboard</div>
-            <div class="menu-btn" onclick="nav('search')"><i class="fa-solid fa-globe"></i> Global Search</div>
-            <div class="menu-btn" onclick="nav('upload')"><i class="fa-solid fa-cloud-arrow-up"></i> My Cloud</div>
-            
-            <div style="margin-top: auto; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px;">
-                <h5 style="color:var(--primary); margin-bottom:5px;">System Status</h5>
-                <div style="font-size:11px; color:#aaa;">Server: <span style="color:#00ff88;">Online</span></div>
-                <div style="font-size:11px; color:#aaa;">Audio Engine: <span style="color:#00ff88;">Ready</span></div>
+            <nav>
+                <div class="nav-link active" onclick="showView('home')"><i class="fa-solid fa-house"></i> Home</div>
+                <div class="nav-link" onclick="showView('search')"><i class="fa-solid fa-magnifying-glass"></i> Search</div>
+                <div class="nav-link" onclick="showView('library')"><i class="fa-solid fa-layer-group"></i> My Library</div>
+                <div class="nav-link" onclick="showView('upload')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</div>
+            </nav>
+
+            <div style="margin-top: auto; padding: 20px; background: var(--glass); border-radius: 20px;">
+                <p style="font-size: 12px; color: var(--text-dim);">Engine: <span style="color: var(--primary);">V3.0 Pro</span></p>
+                <p style="font-size: 11px; color: var(--text-dim);">Visualizer: <span style="color: var(--primary);">Enabled</span></p>
             </div>
-        </div>
+        </aside>
 
-        <div class="main-content">
-            <canvas id="visualizer"></canvas>
+        <main class="viewport">
+            <canvas id="visualizer-overlay"></canvas>
 
-            <div id="view-home" class="view-section active">
-                <h1 style="font-size: 32px; margin-bottom: 20px;">Welcome Back</h1>
-                <p style="color:#aaa; margin-bottom: 30px;">Your personal audio space is ready.</p>
+            <section id="view-home" class="view-section active">
+                <h1 style="font-size: 40px; margin-bottom: 10px;">Good Evening, Producer</h1>
+                <p style="color: var(--text-dim); margin-bottom: 40px;">Select a vibe to start your session.</p>
                 
-                <h3 style="margin-bottom: 15px; border-left: 3px solid var(--primary); padding-left: 10px;">Local Library</h3>
-                <div class="media-grid" id="home-grid">
+                <h2 style="margin-bottom: 25px;">Recently Played</h2>
+                <div class="card-grid" id="home-grid">
                     </div>
-            </div>
+            </section>
 
-            <div id="view-search" class="view-section">
-                <div class="search-wrapper">
-                    <i class="fa-solid fa-search search-icon"></i>
-                    <input type="text" class="search-input" id="search-input" placeholder="Search the universe for music...">
+            <section id="view-search" class="view-section">
+                <div class="search-container">
+                    <i class="fa-solid fa-search" style="color: var(--text-dim); margin-left: 10px;"></i>
+                    <input type="text" id="master-search" class="search-bar" placeholder="Search the universe for music...">
                 </div>
-                <div class="loader-ring" id="search-loader"></div>
-                <div id="search-results"></div>
-            </div>
+                
+                <div id="search-loading" style="display:none; text-align:center; color: var(--primary);">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Syncing with YouTube...
+                </div>
+                
+                <div class="card-grid" id="search-results-grid"></div>
+            </section>
 
-            <div id="view-upload" class="view-section">
-                <div style="max-width: 600px; margin: 50px auto;">
-                    <h2 style="text-align: center; margin-bottom: 30px;">Upload to Cloud</h2>
-                    <form id="upload-form" class="upload-zone">
-                        <i class="fa-solid fa-music" style="font-size: 50px; color: var(--border); margin-bottom: 20px;"></i>
-                        <div style="margin-bottom: 15px;">
-                            <input type="text" name="title" placeholder="Song Title" required style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white; border-radius: 5px;">
-                        </div>
-                        <div style="margin-bottom: 15px;">
-                            <input type="text" name="artist" placeholder="Artist Name" required style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white; border-radius: 5px;">
-                        </div>
-                        <input type="file" name="audio" accept="audio/*" required style="margin-bottom: 20px;">
-                        <button type="submit" style="background: var(--primary); border: none; padding: 12px 30px; border-radius: 30px; font-weight: bold; cursor: pointer; color: black; width: 100%;">START UPLOAD</button>
+            <section id="view-library" class="view-section">
+                <h1>My Collection</h1>
+                <div class="card-grid" id="library-grid" style="margin-top: 30px;"></div>
+            </section>
+
+            <section id="view-upload" class="view-section">
+                <div style="max-width: 600px; margin: 50px auto; background: var(--glass); padding: 40px; border-radius: 30px; border: 1px solid var(--glass-border);">
+                    <h2 style="text-align:center; margin-bottom:30px;">Cloud Upload</h2>
+                    <form id="master-upload-form" style="display:flex; flex-direction:column; gap:20px;">
+                        <input type="text" name="title" placeholder="Track Name" required style="background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); padding:15px; border-radius:12px; color:white;">
+                        <input type="text" name="artist" placeholder="Artist" required style="background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); padding:15px; border-radius:12px; color:white;">
+                        <label style="background: #222; padding: 20px; border-radius: 12px; border: 2px dashed #444; text-align: center; cursor: pointer;">
+                            <i class="fa-solid fa-file-audio" style="font-size: 30px; margin-bottom: 10px;"></i><br>
+                            Click to Select MP3
+                            <input type="file" name="audio" accept="audio/*" required style="display:none;">
+                        </label>
+                        <button type="submit" style="background: var(--primary); color:black; padding:18px; border:none; border-radius:15px; font-weight:bold; cursor:pointer;">ENCODE & UPLOAD</button>
                     </form>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+        </main>
 
-    <div class="player-bar">
-        <div class="track-meta">
-            <div class="track-art" id="art-container">
-                <img src="https://cdn-icons-png.flaticon.com/512/9043/9043022.png" id="p-cover" alt="Art">
-            </div>
-            <div>
-                <h4 id="p-title" style="margin-bottom: 2px;">VIBE-X Engine</h4>
-                <p id="p-artist" style="font-size: 12px; color: #aaa;">Waiting for input...</p>
-            </div>
-        </div>
-
-        <div class="controls-wrapper">
-            <div class="control-btns">
-                <i class="fa-solid fa-shuffle btn-icon" style="font-size: 16px;"></i>
-                <i class="fa-solid fa-backward-step btn-icon"></i>
-                <div class="play-toggle" onclick="togglePlay()">
-                    <i class="fa-solid fa-play" id="play-icon"></i>
+        <footer class="player-bar">
+            <div class="track-info">
+                <img src="https://via.placeholder.com/65" id="p-art" class="track-img">
+                <div>
+                    <h4 id="p-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:200px;">Idle Mode</h4>
+                    <p id="p-artist" style="font-size:12px; color: var(--text-dim);">VIBE-X PRO Engine</p>
                 </div>
-                <i class="fa-solid fa-forward-step btn-icon"></i>
-                <i class="fa-solid fa-repeat btn-icon" style="font-size: 16px;"></i>
             </div>
-        </div>
 
-        <div style="width: 200px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; color: #aaa;">
-            <i class="fa-solid fa-volume-high"></i>
-            <div style="width: 100px; height: 4px; background: #333; border-radius: 2px;">
-                <div style="width: 70%; height: 100%; background: var(--primary);"></div>
+            <div class="playback-controls">
+                <div class="main-btns">
+                    <i class="fa-solid fa-backward-step" style="cursor:pointer; color:#aaa;" id="prev-btn"></i>
+                    <div class="play-pause-btn" id="play-btn">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <i class="fa-solid fa-forward-step" style="cursor:pointer; color:#aaa;" id="next-btn"></i>
+                </div>
+                <div class="progress-container" id="prog-cont">
+                    <div class="progress-bar" id="prog-bar"></div>
+                </div>
             </div>
-        </div>
+
+            <div style="width:350px; display:flex; justify-content:flex-end; align-items:center; gap:20px;">
+                <i class="fa-solid fa-volume-high" style="color:var(--text-dim);"></i>
+                <div style="width:100px; height:4px; background:#333; border-radius:10px; position:relative; cursor:pointer;">
+                    <div style="width:80%; height:100%; background:var(--primary); border-radius:10px;"></div>
+                </div>
+                <i class="fa-solid fa-expand" style="color:var(--text-dim); cursor:pointer;"></i>
+            </div>
+        </footer>
     </div>
 
-    <div id="toast-container"></div>
+    <div id="yt-api-bridge" style="position:fixed; top:-999px;"></div>
+    <audio id="core-audio" crossorigin="anonymous"></audio>
 
-    <div id="yt-player-container"></div>
-    <audio id="local-player" crossorigin="anonymous"></audio>
+    <div id="toast-bin"></div>
 
     <script>
-        // --- 1. PRO VARIABLES & STATE ---
-        const state = {
-            mode: 'none', // 'local' or 'youtube'
-            isPlaying: false,
-            audioCtx: null,
-            analyser: null,
-            source: null,
-            visualizerActive: false
-        };
+        // --- 1. THE SPACE ENGINE ---
+        const spaceCanvas = document.getElementById('space-canvas');
+        const sCtx = spaceCanvas.getContext('2d');
+        let stars = [];
 
-        const dom = {
-            playIcon: document.getElementById('play-icon'),
-            artContainer: document.getElementById('art-container'),
-            localAudio: document.getElementById('local-player'),
-            ytContainer: document.getElementById('yt-player-container'),
-            canvas: document.getElementById('visualizer')
-        };
-
-        // --- 2. ADVANCED PARTICLE BACKGROUND ---
-        const bgCanvas = document.getElementById('canvas-bg');
-        const bgCtx = bgCanvas.getContext('2d');
-        let particles = [];
-
-        function resizeBg() {
-            bgCanvas.width = window.innerWidth;
-            bgCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeBg);
-        resizeBg();
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * bgCanvas.width;
-                this.y = Math.random() * bgCanvas.height;
-                this.size = Math.random() * 2;
-                this.speedX = (Math.random() - 0.5) * 0.5;
-                this.speedY = (Math.random() - 0.5) * 0.5;
-                this.opacity = Math.random() * 0.5;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if(this.x > bgCanvas.width) this.x = 0;
-                if(this.x < 0) this.x = bgCanvas.width;
-                if(this.y > bgCanvas.height) this.y = 0;
-                if(this.y < 0) this.y = bgCanvas.height;
-            }
-            draw() {
-                bgCtx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
-                bgCtx.beginPath();
-                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                bgCtx.fill();
+        function initSpace() {
+            spaceCanvas.width = window.innerWidth;
+            spaceCanvas.height = window.innerHeight;
+            stars = [];
+            for(let i=0; i<200; i++) {
+                stars.push({
+                    x: Math.random() * spaceCanvas.width,
+                    y: Math.random() * spaceCanvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5 + 0.1,
+                    opacity: Math.random()
+                });
             }
         }
 
-        for(let i=0; i<100; i++) particles.push(new Particle());
-
-        function animateBg() {
-            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-            particles.forEach(p => { p.update(); p.draw(); });
-            requestAnimationFrame(animateBg);
-        }
-        animateBg();
-
-        // --- 3. AUDIO VISUALIZER ENGINE ---
-        function initAudioContext() {
-            if(!state.audioCtx) {
-                state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                state.analyser = state.audioCtx.createAnalyser();
-                state.analyser.fftSize = 256;
-                
-                // Connect Local Audio
-                state.source = state.audioCtx.createMediaElementSource(dom.localAudio);
-                state.source.connect(state.analyser);
-                state.analyser.connect(state.audioCtx.destination);
-                
-                visualize();
-            }
-        }
-
-        const vCtx = dom.canvas.getContext('2d');
-        
-        function visualize() {
-            dom.canvas.width = window.innerWidth;
-            dom.canvas.height = 200;
-            const bufferLength = state.analyser.frequencyBinCount;
-            const dataArray = new Uint8Array(bufferLength);
+        function animateSpace() {
+            sCtx.fillStyle = '#050510';
+            sCtx.fillRect(0, 0, spaceCanvas.width, spaceCanvas.height);
             
-            function draw() {
-                requestAnimationFrame(draw);
-                vCtx.clearRect(0, 0, dom.canvas.width, dom.canvas.height);
-
-                if(state.isPlaying) {
-                    if(state.mode === 'local') {
-                        state.analyser.getByteFrequencyData(dataArray);
-                    } else {
-                        // Simulation for YouTube (Since we can't get CORS audio)
-                        for(let i=0; i<bufferLength; i++) {
-                            dataArray[i] = Math.random() * 150; // Fake beat
-                        }
-                    }
-                } else {
-                    dataArray.fill(0);
-                }
-
-                const barWidth = (dom.canvas.width / bufferLength) * 2.5;
-                let barHeight;
-                let x = 0;
-
-                for(let i = 0; i < bufferLength; i++) {
-                    barHeight = dataArray[i] / 1.5;
-                    const r = barHeight + 25 * (i/bufferLength);
-                    const g = 250 * (i/bufferLength);
-                    const b = 50;
-
-                    vCtx.fillStyle = `rgb(${r},${g},${b})`;
-                    vCtx.fillRect(x, dom.canvas.height - barHeight, barWidth, barHeight);
-                    x += barWidth + 1;
-                }
-            }
-            draw();
+            stars.forEach(s => {
+                sCtx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+                sCtx.beginPath();
+                sCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                sCtx.fill();
+                s.y += s.speed;
+                if(s.y > spaceCanvas.height) s.y = 0;
+            });
+            requestAnimationFrame(animateSpace);
         }
 
-        // --- 4. PLAYER LOGIC (Hybrid System) ---
-        function playTrack(type, data) {
-            stopAll();
-            initAudioContext(); // Wake up Audio Engine
-            state.audioCtx.resume();
+        // --- 2. AUDIO ANALYSER & VISUALIZER ---
+        let audioCtx, analyser, source, dataArray;
+        const visCanvas = document.getElementById('visualizer-overlay');
+        const vCtx = visCanvas.getContext('2d');
 
-            document.getElementById('p-title').innerText = data.title;
-            document.getElementById('p-artist').innerText = data.artist;
-            document.getElementById('p-cover').src = data.cover;
-            dom.artContainer.classList.add('playing');
+        function initVisualizer() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            const audioEl = document.getElementById('core-audio');
+            source = audioCtx.createMediaElementSource(audioEl);
+            source.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            analyser.fftSize = 256;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            drawVisualizer();
+        }
 
-            state.mode = type;
-            state.isPlaying = true;
-            updatePlayBtn(true);
-            showToast(`Playing: ${data.title}`, 'success');
+        function drawVisualizer() {
+            visCanvas.width = window.innerWidth;
+            visCanvas.height = 300;
+            requestAnimationFrame(drawVisualizer);
+            analyser.getByteFrequencyData(dataArray);
 
+            vCtx.clearRect(0, 0, visCanvas.width, visCanvas.height);
+            const barWidth = (visCanvas.width / dataArray.length) * 2.5;
+            let barHeight;
+            let x = 0;
+
+            for(let i = 0; i < dataArray.length; i++) {
+                barHeight = dataArray[i] / 1.5;
+                vCtx.fillStyle = `rgba(0, 255, 136, ${barHeight / 150})`;
+                vCtx.fillRect(x, visCanvas.height - barHeight, barWidth, barHeight);
+                x += barWidth + 1;
+            }
+        }
+
+        // --- 3. MASTER PLAYER CONTROLLER ---
+        const coreAudio = document.getElementById('core-audio');
+        const playBtn = document.getElementById('play-btn');
+        let currentPlaylist = [];
+        let currentIndex = -1;
+        let playMode = 'local'; // 'local' or 'youtube'
+
+        function playTrack(track, type = 'local') {
+            stopEverything();
+            initVisualizer();
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+
+            document.getElementById('p-title').innerText = track.title;
+            document.getElementById('p-artist').innerText = track.artist;
+            document.getElementById('p-art').src = track.cover;
+            document.getElementById('p-art').classList.add('playing');
+            
+            playMode = type;
+            
             if(type === 'youtube') {
-                dom.ytContainer.innerHTML = `
-                <iframe id="yt-iframe" width="100%" height="100%" 
-                src="https://www.youtube.com/embed/${data.id}?autoplay=1&enablejsapi=1" 
-                frameborder="0" allow="autoplay"></iframe>`;
+                const vid = track.id;
+                // Direct iFrame Bypass for Hosting
+                document.getElementById('yt-api-bridge').innerHTML = `
+                    <iframe id="master-yt" width="100" height="100" 
+                    src="https://www.youtube.com/embed/${vid}?autoplay=1&enablejsapi=1" 
+                    frameborder="0" allow="autoplay"></iframe>`;
+                notify(`Streaming: ${track.title}`);
             } else {
-                dom.localAudio.src = data.url;
-                dom.localAudio.play();
+                coreAudio.src = track.url;
+                coreAudio.play();
+                notify(`Playing: ${track.title}`);
             }
+            updatePlayIcon(true);
         }
 
-        function stopAll() {
-            dom.ytContainer.innerHTML = '';
-            dom.localAudio.pause();
-            state.isPlaying = false;
-            dom.artContainer.classList.remove('playing');
-            updatePlayBtn(false);
+        function stopEverything() {
+            coreAudio.pause();
+            document.getElementById('yt-api-bridge').innerHTML = '';
+            document.getElementById('p-art').classList.remove('playing');
+            updatePlayIcon(false);
         }
 
-        function togglePlay() {
-            if(state.mode === 'none') {
-                showToast("Please select a song first!", "error");
-                return;
-            }
+        function updatePlayIcon(isPlaying) {
+            playBtn.innerHTML = isPlaying ? `<i class="fa-solid fa-pause"></i>` : `<i class="fa-solid fa-play"></i>`;
+        }
 
-            if(state.mode === 'local') {
-                if(dom.localAudio.paused) {
-                    dom.localAudio.play();
-                    state.isPlaying = true;
-                } else {
-                    dom.localAudio.pause();
-                    state.isPlaying = false;
-                }
+        playBtn.onclick = () => {
+            if(playMode === 'local') {
+                if(coreAudio.paused) coreAudio.play(); else coreAudio.pause();
+                updatePlayIcon(!coreAudio.paused);
             } else {
-                // YouTube toggle hack (Re-embed or clear)
-                if(state.isPlaying) stopAll();
-                else showToast("Select the song again to replay", "info");
-                return;
+                stopEverything(); // For YT, toggle is stop/start
             }
-            updatePlayBtn(state.isPlaying);
-            if(state.isPlaying) dom.artContainer.classList.add('playing');
-            else dom.artContainer.classList.remove('playing');
-        }
+        };
 
-        function updatePlayBtn(playing) {
-            dom.playIcon.className = playing ? "fa-solid fa-pause" : "fa-solid fa-play";
-        }
+        // --- 4. SMART SEARCH ENGINE (Multi-Mirror Logic) ---
+        const searchInput = document.getElementById('master-search');
+        const searchGrid = document.getElementById('search-results-grid');
+        let searchTimer;
 
-        // --- 5. SEARCH SYSTEM (Multi-API) ---
-        let searchTimeout;
-        document.getElementById('search-input').addEventListener('input', (e) => {
+        searchInput.oninput = (e) => {
             const q = e.target.value.trim();
-            clearTimeout(searchTimeout);
+            clearTimeout(searchTimer);
             if(q.length > 2) {
-                document.getElementById('search-loader').style.display = 'block';
-                document.getElementById('search-results').innerHTML = '';
-                searchTimeout = setTimeout(() => executeSearch(q), 800);
+                document.getElementById('search-loading').style.display = 'block';
+                searchTimer = setTimeout(() => executeGlobalSearch(q), 800);
             }
-        });
+        };
 
-        async function executeSearch(query) {
+        async function executeGlobalSearch(query) {
             const mirrors = [
                 'https://pipedapi.kavin.rocks',
                 'https://pipedapi.adminforge.de',
@@ -406,135 +438,99 @@
                 'https://piped-api.garudalinux.org'
             ];
 
-            let success = false;
+            let found = false;
             for(const api of mirrors) {
                 try {
                     const res = await fetch(`${api}/search?q=${encodeURIComponent(query)}&filter=music_songs`);
                     if(!res.ok) continue;
                     const data = await res.json();
-                    renderSearch(data.items);
-                    success = true;
+                    renderResults(data.items, 'search-results-grid', 'youtube');
+                    found = true;
                     break;
                 } catch(e) {}
             }
-            document.getElementById('search-loader').style.display = 'none';
-            if(!success) showToast("All Search APIs are busy. Try again.", "error");
+            document.getElementById('search-loading').style.display = 'none';
+            if(!found) notify("Search mirrors are busy. Try again.", "error");
         }
 
-        function renderSearch(items) {
-            const container = document.getElementById('search-results');
+        function renderResults(items, gridId, type) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = '';
             items.forEach(item => {
-                let vid = item.url ? item.url.split('v=')[1] : null;
-                if(!vid) return;
+                let vid = item.url ? item.url.split('v=')[1] : item.id;
+                if(!vid && type === 'youtube') return;
 
-                const div = document.createElement('div');
-                div.className = 'list-row';
-                div.innerHTML = `
-                    <img src="${item.thumbnail}">
-                    <div style="flex:1">
-                        <h4>${item.title}</h4>
-                        <p style="font-size:12px; color:#aaa;">${item.uploaderName}</p>
-                    </div>
-                    <i class="fa-solid fa-circle-play" style="color:var(--primary); font-size:24px;"></i>
+                const card = document.createElement('div');
+                card.className = 'music-card';
+                card.innerHTML = `
+                    <img src="${item.thumbnail || item.cover || 'https://via.placeholder.com/200'}">
+                    <h3>${item.title}</h3>
+                    <p>${item.uploaderName || item.artist}</p>
                 `;
-                div.onclick = () => playTrack('youtube', {
-                    id: vid,
-                    title: item.title,
-                    artist: item.uploaderName,
-                    cover: item.thumbnail
-                });
-                container.appendChild(div);
+                card.onclick = () => {
+                    if(type === 'youtube') {
+                        playTrack({id: vid, title: item.title, artist: item.uploaderName, cover: item.thumbnail}, 'youtube');
+                    } else {
+                        playTrack({url: item.src, title: item.title, artist: item.artist, cover: item.cover}, 'local');
+                    }
+                };
+                grid.appendChild(card);
             });
         }
 
-        // --- 6. LOCAL LIBRARY & UPLOAD ---
+        // --- 5. CLOUD & LIBRARY SYSTEM ---
         function loadLibrary() {
-            fetch('/api/songs')
-                .then(r => r.json())
-                .then(songs => {
-                    const grid = document.getElementById('home-grid');
-                    grid.innerHTML = '';
-                    songs.forEach(song => {
-                        const div = document.createElement('div');
-                        div.className = 'media-card';
-                        div.innerHTML = `
-                            <div class="play-overlay"><div class="play-circle"><i class="fa-solid fa-play"></i></div></div>
-                            <img src="${song.cover}">
-                            <h3>${song.title}</h3>
-                            <p>${song.artist}</p>
-                        `;
-                        div.onclick = () => playTrack('local', {
-                            url: song.src,
-                            title: song.title,
-                            artist: song.artist,
-                            cover: song.cover
-                        });
-                        grid.appendChild(div);
-                    });
-                });
-        }
-
-        document.getElementById('upload-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            const originalText = btn.innerText;
-            btn.innerText = "UPLOADING...";
-            
-            fetch('/api/upload', {method:'POST', body:new FormData(e.target)})
-            .then(r => r.json())
-            .then(d => {
-                btn.innerText = originalText;
-                if(d.success) {
-                    showToast("Upload Successful!", "success");
-                    loadLibrary();
-                    nav('home');
-                    e.target.reset();
-                } else {
-                    showToast("Upload Failed", "error");
-                }
+            fetch('/api/songs').then(r => r.json()).then(songs => {
+                renderResults(songs, 'library-grid', 'local');
+                renderResults(songs.slice(0, 10), 'home-grid', 'local');
             });
-        });
-
-        // --- 7. UTILITIES (Toast & Nav) ---
-        function showToast(msg, type='info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            let icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'success' ? 'fa-circle-check' : 'fa-info-circle');
-            let color = type === 'error' ? '#ff4444' : (type === 'success' ? '#00ff88' : '#667eea');
-            
-            toast.style.borderLeftColor = color;
-            toast.innerHTML = `<i class="fa-solid ${icon}" style="color:${color}"></i> ${msg}`;
-            
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
         }
 
-        function nav(view) {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('master-upload-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            notify("Encoding Audio...");
             
-            document.getElementById('view-'+view).classList.add('active');
-            // Update Menu Active State (Simple Logic)
-            const btns = document.querySelectorAll('.menu-btn');
-            if(view === 'home') btns[0].classList.add('active');
-            if(view === 'search') btns[1].classList.add('active');
-            if(view === 'upload') btns[2].classList.add('active');
-        }
-
-        // Init
-        loadLibrary();
-        
-        // Handle User Interaction for AudioContext (Browser Policy)
-        document.body.addEventListener('click', () => {
-            if(state.audioCtx && state.audioCtx.state === 'suspended') {
-                state.audioCtx.resume();
+            const res = await fetch('/api/upload', {method:'POST', body: formData});
+            const data = await res.json();
+            if(data.success) {
+                notify("Cloud Sync Complete!", "success");
+                loadLibrary();
+                showView('home');
             }
-        }, {once:true});
+        };
 
+        // --- 6. UTILITIES ---
+        function showView(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('view-'+id).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function notify(msg, type='info') {
+            const bin = document.getElementById('toast-bin');
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.style.borderLeftColor = type === 'success' ? '#00ff88' : (type === 'error' ? '#ff3333' : '#7000ff');
+            t.innerHTML = msg;
+            bin.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        // Progress Bar Update
+        coreAudio.ontimeupdate = () => {
+            const pct = (coreAudio.currentTime / coreAudio.duration) * 100;
+            document.getElementById('prog-bar').style.width = pct + '%';
+        };
+
+        // Initialize
+        window.onload = () => {
+            initSpace();
+            animateSpace();
+            loadLibrary();
+        };
+        window.onresize = initSpace;
     </script>
 </body>
 </html>
